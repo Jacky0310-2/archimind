@@ -93,15 +93,6 @@ body::before{content:'';position:fixed;inset:0;background-image:
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line)}
 
-/* Pixel art avatar */
-.pixel-avatar{display:flex;align-items:center;gap:16px;margin-bottom:0}
-.pixel-canvas{position:relative;width:80px;height:80px;image-rendering:pixelated;image-rendering:crisp-edges;flex-shrink:0}
-.pixel-canvas canvas{width:120px;height:120px;image-rendering:pixelated;image-rendering:crisp-edges;border:1px solid var(--line);background:#f0ece4}
-.avatar-status{font-size:.65rem;color:var(--ink-light);font-family:var(--font-mono);letter-spacing:.05em;margin-top:2px}
-.avatar-speech{position:absolute;top:-8px;right:-8px;width:16px;height:16px;background:var(--accent-muted);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:.55rem;color:white;font-weight:700}
-.avatar-speech.active{display:flex;animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-
 </style>
 </head>
 <body>
@@ -144,19 +135,14 @@ body::before{content:'';position:fixed;inset:0;background-image:
 <div class="main">
 
 <div class="chat-header">
-    <div class="chat-header-top" style="display:flex;align-items:center;gap:15px;width:100%">
-      <div class="pixel-avatar">
-        <div class="pixel-canvas" id="pixelCanvas">
-          <canvas id="avatarCanvas" width="64" height="64"></canvas>
-          <div class="avatar-speech" id="avatarSpeech">!</div>
-        </div>
-        <div>
-          <div style="font-family:var(--font-serif);font-size:.9rem;font-weight:700">ArchiMind</div>
-          <div class="avatar-status" id="avatarStatus">● IDLE</div>
-        </div>
-      </div>
-      <div style="flex:1;text-align:right">
-        <div class="hint" id="modelHint">1979 → 2025 · 48 位普利兹克奖得主</div>
+    <div class="chat-header-top" style="display:flex;align-items:center;gap:15px">
+      <svg width="28" height="28" viewBox="0 0 28 28">
+        <polygon points="2,20 14,2 26,20" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+        <circle cx="14" cy="5" r="1.2" fill="#b8860b"/>
+      </svg>
+      <div>
+        <div style="font-family:var(--font-serif);font-size:.95rem;font-weight:700">ArchiMind · 普利兹克全集</div>
+        <div class="hint" id="modelHint">1979 → 2025 · 48 位大师的集体智慧</div>
       </div>
     </div>
   </div>
@@ -237,228 +223,6 @@ for(var i=0;i<sq.length;i++){(function(q){var b=document.createElement('button')
 document.getElementById('input').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
 
 // Pixel art architect - draw the avatar
-function drawAvatar(frame) {
-  var c = document.getElementById('avatarCanvas');
-  if (!c) return;
-  var ctx = c.getContext('2d');
-  var img = ctx.createImageData(64, 64);
-  var d = img.data;
-  
-  function px(x, y, r, g, b) {
-    var idx = (y * 64 + x) * 4;
-    if (idx >= 0 && idx < d.length - 3) { d[idx] = r; d[idx+1] = g; d[idx+2] = b; d[idx+3] = 255; }
-  }
-  function rect(x1, y1, x2, y2, r, g, b) {
-    for (var y = y1; y <= y2; y++) for (var x = x1; x <= x2; x++) px(x, y, r, g, b);
-  }
-  
-  var blink = (frame % 200 > 110 && frame % 200 < 116);
-  var smile = (frame % 100 < 50);
-  var shift = Math.sin(frame / 30) * 0.3;
-  
-  // Colors
-  var S = [240, 218, 188], Ss = [226, 203, 173], Sd = [208, 186, 158];
-  var H = [58, 48, 38], Hs = [75, 62, 50];
-  var E = [35, 35, 35], Ew = [250, 248, 240];
-  var G = [55, 55, 55], Gl = [75, 75, 75];
-  var HAT = [135, 112, 82], HATs = [155, 132, 100], HATd = [105, 85, 62];
-  var J = [65, 75, 85], Js = [75, 85, 98], Jd = [50, 58, 68]; // nice blazer
-  var SH = [185, 168, 140]; // shirt
-  var T = [140, 55, 55]; // tie
-  var BG = [240, 236, 228];
-  var M = [190, 125, 105];
-  var BL = [235, 195, 180];
-  var PL = [160, 140, 115]; // pencil
-  
-  // BG
-  rect(0, 0, 63, 63, BG[0], BG[1], BG[2]);
-  
-  // Subtle grid lines (architectural drawing reference)
-  for (var i = 0; i < 64; i+=8) {
-    rect(0, i, 63, i, 232, 228, 222);
-    rect(i, 0, i, 63, 232, 228, 222);
-  }
-  
-  // ===== HEAD (rows 3-22, roughly 20 rows) =====
-  // Hair top
-  rect(20, 3, 43, 5, H[0], H[1], H[2]);
-  rect(18, 6, 45, 8, H[0], H[1], H[2]);
-  rect(17, 7, 19, 12, H[0], H[1], H[2]);
-  rect(44, 7, 46, 12, H[0], H[1], H[2]);
-  // Hair highlight
-  rect(25, 4, 38, 4, Hs[0], Hs[1], Hs[2]);
-  
-  // Face
-  rect(20, 7, 43, 24, S[0], S[1], S[2]);
-  rect(17, 9, 19, 22, S[0], S[1], S[2]);
-  rect(44, 9, 46, 22, S[0], S[1], S[2]);
-  // Face shade (left)
-  rect(17, 9, 21, 24, Ss[0], Ss[1], Ss[2]);
-  // Face shadow bottom
-  rect(17, 23, 46, 24, Sd[0], Sd[1], Sd[2]);
-  
-  // Eyebrows
-  rect(23, 11, 29, 11, H[0], H[1], H[2]);
-  rect(34, 11, 40, 11, H[0], H[1], H[2]);
-  
-  // Eyes
-  if (blink) {
-    rect(24, 13, 28, 13, Ss[0], Ss[1], Ss[2]);
-    rect(35, 13, 39, 13, Ss[0], Ss[1], Ss[2]);
-    rect(24, 14, 28, 14, E[0], E[0], E[0]);
-    rect(35, 14, 39, 14, E[0], E[0], E[0]);
-  } else {
-    rect(23, 13, 29, 15, Ew[0], Ew[1], Ew[2]);
-    rect(34, 13, 40, 15, Ew[0], Ew[1], Ew[2]);
-    rect(25, 14, 27, 14, E[0], E[0], E[0]);
-    rect(36, 14, 38, 14, E[0], E[0], E[0]);
-  }
-  
-  // Glasses
-  rect(22, 12, 30, 16, G[0], G[0], G[0]);
-  rect(33, 12, 41, 16, G[0], G[0], G[0]);
-  rect(30, 13, 33, 15, G[0], G[0], G[0]); // bridge
-  // Arms
-  rect(15, 13, 22, 14, G[0], G[0], G[0]);
-  rect(41, 13, 48, 14, G[0], G[0], G[0]);
-  // Light reflection
-  rect(23, 13, 29, 13, Gl[0], Gl[1], Gl[2]);
-  rect(34, 13, 40, 13, Gl[0], Gl[1], Gl[2]);
-  
-  // Nose
-  rect(31, 16, 32, 18, Sd[0], Sd[1], Sd[2]);
-  
-  // Blush
-  rect(20, 18, 23, 20, BL[0], BL[1], BL[2]);
-  rect(40, 18, 43, 20, BL[0], BL[1], BL[2]);
-  
-  // Mouth
-  if (smile) {
-    rect(28, 22, 35, 22, M[0], M[1], M[2]);
-    rect(29, 21, 34, 21, M[0], M[1], M[2]);
-  } else {
-    rect(29, 22, 34, 22, M[0], M[1], M[2]);
-  }
-  
-  // ===== NECK (rows 25-27) =====
-  rect(27, 25, 36, 27, Sd[0], Sd[1], Sd[2]);
-  
-  // ===== SHOULDERS & BODY (rows 28-45) =====
-  // Jacket
-  rect(12, 28, 51, 38, J[0], J[1], J[2]); // main body
-  rect(12, 28, 15, 38, Js[0], Js[1], Js[2]); // left lapel highlight
-  rect(48, 28, 51, 38, Js[0], Js[1], Js[2]); // right lapel highlight
-  // Shoulders
-  rect(8, 30, 11, 36, J[0], J[1], J[2]);
-  rect(52, 30, 55, 36, J[0], J[1], J[2]);
-  // Jacket lapels (V-shape)
-  rect(25, 28, 26, 35, Jd[0], Jd[1], Jd[2]);
-  rect(37, 28, 38, 35, Jd[0], Jd[1], Jd[2]);
-  rect(24, 35, 39, 38, SH[0], SH[1], SH[2]);
-  
-  // Tie
-  rect(29, 29, 34, 38, T[0], T[1], T[2]);
-  rect(28, 37, 35, 38, T[0], T[1], T[2]); // knot
-  // Tie stripe
-  rect(31, 30, 32, 36, 160, 70, 70);
-  
-  // Shirt collar
-  rect(25, 27, 28, 28, 210, 192, 162);
-  rect(35, 27, 38, 28, 210, 192, 162);
-  
-  // ===== ARMS + HANDS (rows 32-42) =====
-  // Left arm holding a pencil!
-  rect(6, 32, 7, 40, J[0], J[1], J[2]);
-  rect(4, 36, 5, 42, J[0], J[1], J[2]);
-  // Hand
-  rect(4, 43, 6, 44, S[0], S[1], S[2]);
-  // Pencil
-  rect(2, 38, 3, 47, PL[0], PL[1], PL[2]);
-  rect(2, 37, 3, 37, 220, 200, 170); // pencil tip
-  rect(2, 46, 3, 47, 200, 180, 150); // eraser
-  rect(1, 42, 1, 43, 200, 180, 150); // lead
-  rect(1, 38, 1, 41, 50, 50, 50); // graphite tip
-  
-  // Right arm
-  rect(56, 32, 57, 40, J[0], J[1], J[2]);
-  rect(58, 36, 59, 42, J[0], J[1], J[2]);
-  rect(58, 43, 59, 44, S[0], S[1], S[2]);
-  
-  // ===== DESK / LOWER =====
-  // Desk edge
-  rect(8, 45, 55, 46, 130, 115, 90);
-  rect(8, 47, 55, 47, 110, 95, 72);
-  rect(8, 45, 10, 47, 145, 130, 105);
-  
-  // Paper on desk
-  rect(35, 39, 48, 44, 250, 250, 240);
-  rect(35, 39, 48, 39, 240, 238, 230);
-  // Drawing on paper (a little house!)
-  rect(39, 41, 44, 43, 200, 190, 175);
-  rect(40, 40, 43, 40, 200, 190, 175);
-  // Little triangle roof
-  rect(39, 39, 40, 39, 200, 190, 175);
-  rect(43, 39, 44, 39, 200, 190, 175);
-  px(41, 38, 200, 190, 175);
-  px(42, 38, 200, 190, 175);
-  
-  // ===== DECORATIVE ARCH ELEMENT =====
-  // A subtle arch in the background
-  for (var a = 180; a <= 360; a+=3) {
-    var rad = a * Math.PI / 180;
-    var ax = Math.round(32 + Math.cos(rad) * 20);
-    var ay = Math.round(20 + Math.sin(rad) * 10);
-    if (ax >= 0 && ax < 64 && ay >= 0 && ay < 64) px(ax, ay, 225, 220, 210);
-  }
-  
-  ctx.putImageData(img, 0, 0);
-}
-
-// Animation loop
-var frameCount = 0;
-function animateAvatar() {
-  frameCount++;
-  drawAvatar(frameCount);
-  requestAnimationFrame(animateAvatar);
-}
-
-// Avatar interaction states
-function setAvatarState(state) {
-  var status = document.getElementById('avatarStatus');
-  var speech = document.getElementById('avatarSpeech');
-  if (!status) return;
-  
-  switch(state) {
-    case 'thinking':
-      status.textContent = '● THINKING';
-      status.style.color = '#b8860b';
-      if (speech) { speech.className = 'avatar-speech active'; speech.textContent = '?'; }
-      break;
-    case 'speaking':
-      status.textContent = '● SPEAKING';
-      status.style.color = '#4a9';
-      if (speech) { speech.className = 'avatar-speech active'; speech.textContent = '!'; }
-      break;
-    default:
-      status.textContent = '● IDLE';
-      status.style.color = '#6b6b6b';
-      if (speech) { speech.className = 'avatar-speech'; }
-  }
-}
-
-// Override sendMessage to animate avatar
-var origSend = sendMessage;
-sendMessage = async function() {
-  setAvatarState('thinking');
-  document.getElementById('avatarStatus').textContent = '● THINKING';
-  await origSend.apply(this, arguments);
-  setAvatarState('speaking');
-  setTimeout(function() { setAvatarState('idle'); }, 2000);
-};
-
-// Start animation when page loads
-setTimeout(animateAvatar, 100);
-
 </script>
 </body>
 </html>
