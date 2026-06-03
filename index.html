@@ -121,13 +121,17 @@ body::before{content:'';position:fixed;inset:0;background-image:
   </div>
   <div class="sidebar-section">
     <div class="sidebar-label">配置</div>
-    <div class="config-box">
-      <input type="password" id="apiKey" placeholder="API Key（智谱AI / DeepSeek / 阿里云）">
-      <button class="btn" onclick="saveSettings()" style="margin-top:6px">保存</button>
+    <div class="config-box" style="border-color:var(--accent-muted)">
+      <div style="font-size:.75rem;color:var(--ink-light);padding:.3rem 0">
+        <span style="color:var(--accent-muted)">●</span> AI 服务已内置，无需配置
+      </div>
+      <div style="font-size:.65rem;color:var(--ink-light);margin-top:.3rem;font-family:var(--font-mono)">
+        智谱AI · glm-4-flash
+      </div>
     </div>
     <div class="status-bar">
-      <span class="status-dot" id="statusDot"></span>
-      <span id="statusText">等待 API Key</span>
+      <span class="status-dot online" id="statusDot"></span>
+      <span id="statusText">已就绪</span>
     </div>
   </div>
   <div class="sidebar-section" style="flex:1;display:flex;flex-direction:column;min-height:0">
@@ -164,7 +168,7 @@ body::before{content:'';position:fixed;inset:0;background-image:
 
 输入任何建筑问题，AI 将从全场大师中挑选最相关的几位，以他们的理念和思想来回应你。
 
-在左侧输入 API Key 后即可开始。</div></div>
+点击下方推荐问题或输入你的建筑问题开始。所有服务已内置。</div></div>
   </div>
   <div class="chat-input-area">
     <div class="chat-input-row">
@@ -181,13 +185,9 @@ var pritzker = [
 [1979,"菲利普·约翰逊","Philip Johnson"],[1980,"路易斯·巴拉甘","Luis Barragan"],[1981,"詹姆斯·斯特林","James Stirling"],[1982,"凯文·罗奇","Kevin Roche"],[1983,"贝聿铭","I.M. Pei"],[1984,"理查德·迈耶","Richard Meier"],[1985,"汉斯·霍莱因","Hans Hollein"],[1986,"戈特弗里德·玻姆","Gottfried Bohm"],[1987,"丹下健三","Kenzo Tange"],[1988,"戈登·邦沙夫特","Gordon Bunshaft"],[1988,"奥斯卡·尼迈耶","Oscar Niemeyer"],[1989,"弗兰克·盖里","Frank Gehry"],[1990,"阿尔多·罗西","Aldo Rossi"],[1991,"罗伯特·文丘里","Robert Venturi"],[1992,"阿尔瓦罗·西扎","Alvaro Siza"],[1993,"槇文彦","Fumihiko Maki"],[1994,"克里斯蒂安·德·波特赞姆巴克","Christian de Portzamparc"],[1995,"安藤忠雄","Tadao Ando"],[1996,"拉斐尔·莫内欧","Rafael Moneo"],[1997,"斯维勒·费恩","Sverre Fehn"],[1998,"伦佐·皮亚诺","Renzo Piano"],[1999,"诺曼·福斯特","Norman Foster"],[2000,"雷姆·库哈斯","Rem Koolhaas"],[2001,"赫尔佐格 & 德梅隆","Herzog & de Meuron"],[2002,"格伦·马库特","Glenn Murcutt"],[2003,"约翰·伍重","Jorn Utzon"],[2004,"扎哈·哈迪德","Zaha Hadid"],[2005,"汤姆·梅恩","Thom Mayne"],[2006,"保罗·门德斯·达·罗查","Paulo Mendes da Rocha"],[2007,"理查德·罗杰斯","Richard Rogers"],[2008,"让·努维尔","Jean Nouvel"],[2009,"彼得·卒姆托","Peter Zumthor"],[2010,"妹岛和世 & 西泽立卫","SANAA"],[2011,"爱德华多·索托·德·莫拉","Eduardo Souto de Moura"],[2012,"王澍","Wang Shu"],[2013,"伊东丰雄","Toyo Ito"],[2014,"坂茂","Shigeru Ban"],[2015,"弗雷·奥托","Frei Otto"],[2016,"亚历杭德罗·阿拉维纳","Alejandro Aravena"],[2017,"RCR 建筑事务所","RCR Arquitectes"],[2018,"巴克里希纳·多西","Balkrishna Doshi"],[2019,"矶崎新","Arata Isozaki"],[2020,"法雷尔 & 麦克纳马拉","Farrell & McNamara"],[2021,"拉卡顿 & 瓦萨尔","Lacaton & Vassal"],[2022,"弗朗西斯·凯雷","Francis Kere"],[2023,"大卫·奇普菲尔德","David Chipperfield"],[2024,"山本理显","Riken Yamamoto"],[2025,"刘家琨","Liu Jiakun"]
 ];
 var sysPrompt='你是ArchiMind——汇聚了自1979年至今所有普利兹克建筑奖得主思想的AI agent。\n\n你的知识库中必须包含全部48位普利兹克奖得主的设计理念、代表作品、经典语录。\n\n规则：\n1. 根据用户问题的相关性，选择3-6位最贴切的大师展开他们的观点\n2. 标注引用的大师姓名（中英文+获奖年份）\n3. 对不同大师的差异观点进行对比——建筑没有标准答案\n4. 融合他们的思想给出回应，既有理论深度又有具体感知\n5. 使用中文，大师姓名附带英文\n6. 回答300-600字\n\n普利兹克奖得主列表(1979-2025)：菲利普·约翰逊、路易斯·巴拉甘、詹姆斯·斯特林、凯文·罗奇、贝聿铭、理查德·迈耶、汉斯·霍莱因、戈特弗里德·玻姆、丹下健三、戈登·邦沙夫特、奥斯卡·尼迈耶、弗兰克·盖里、阿尔多·罗西、罗伯特·文丘里、阿尔瓦罗·西扎、槇文彦、克里斯蒂安·德·波特赞姆巴克、安藤忠雄、拉斐尔·莫内欧、斯维勒·费恩、伦佐·皮亚诺、诺曼·福斯特、雷姆·库哈斯、赫尔佐格&德梅隆、格伦·马库特、约翰·伍重、扎哈·哈迪德、汤姆·梅恩、保罗·门德斯·达·罗查、理查德·罗杰斯、让·努维尔、彼得·卒姆托、妹岛和世&西泽立卫、爱德华多·索托·德·莫拉、王澍、伊东丰雄、坂茂、弗雷·奥托、亚历杭德罗·阿拉维纳、RCR建筑事务所、巴克里希纳·多西、矶崎新、法雷尔&麦克纳马拉、拉卡顿&瓦萨尔、弗朗西斯·凯雷、大卫·奇普菲尔德、山本理显、刘家琨。';
-var apiKey=localStorage.getItem('archi_key')||'';
+var apiKey='02e30147496e4925a045dc881e4a0022.nLYtVVWrwpG3jhZD';
 function saveSettings(){
-  apiKey=document.getElementById('apiKey').value;
-  localStorage.setItem('archi_key',apiKey);
-  var dot=document.getElementById('statusDot'),txt=document.getElementById('statusText');
-  if(apiKey&&apiKey.length>0){dot.className='status-dot online';txt.textContent='已连接'}else{dot.className='status-dot';txt.textContent='等待 API Key'}
-  addMsg('assistant','设置已保存');
+  addMsg('assistant','AI 服务已自动就绪，无需配置');
 }
 function addMsg(r,t){
   var m=document.getElementById('messages'),d=document.createElement('div');
@@ -205,7 +205,7 @@ function hideType(){var t=document.getElementById('typing');if(t)t.remove()}
 async function sendMessage(){
   var inp=document.getElementById('input'),text=inp.value.trim();
   if(!text)return;
-  if(!apiKey){addMsg('assistant','请先在左侧输入 API Key');return}
+  // API Key 已内置
   inp.value='';addMsg('user',text);showType();
   document.getElementById('sendBtn').disabled=true;
   var msgs=[{role:'system',content:sysPrompt}];
@@ -233,8 +233,7 @@ var sq=["什么是好的建筑？","建筑与自然的关系","光在建筑中�
 var sc=document.getElementById('suggestions');
 for(var i=0;i<sq.length;i++){(function(q){var b=document.createElement('button');b.className='suggestion-chip';b.textContent=q;b.onclick=function(){document.getElementById('input').value=q;sendMessage()};sc.appendChild(b)})(sq[i])}
 // Restore
-document.getElementById('apiKey').value=apiKey;
-if(apiKey&&apiKey.length>0){document.getElementById('statusDot').className='status-dot online';document.getElementById('statusText').textContent='已连接'}
+// API Key already set
 document.getElementById('input').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
 
 // Pixel art architect - draw the avatar
