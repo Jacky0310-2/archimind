@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArchiMind · 普利兹克全集</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#f5f3ef;
+  --paper-dark:#e8e4dd;
+  --ink:#1a1a1a;
+  --ink-light:#6b6b6b;
+  --accent:#b8860b;
+  --accent-muted:#d4a843;
+  --line:#c8c0b0;
+  --grid:#ddd8cc;
+  --font-serif:"Georgia","Noto Serif SC",serif;
+  --font-sans:"Inter","Helvetica Neue",-apple-system,"Noto Sans SC",sans-serif;
+  --font-mono:"SF Mono","JetBrains Mono",monospace;
+  --shadow:0 1px 3px rgba(0,0,0,0.08);
+}
+body{font-family:var(--font-sans);background:var(--paper);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;position:relative}
+/* Blueprint grid background */
+body::before{content:'';position:fixed;inset:0;background-image:
+  linear-gradient(var(--grid) 1px,transparent 1px),
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;opacity:.3}
+/* Main layout */
+.wrapper{display:flex;width:100%;position:relative;z-index:1}
+/* Sidebar */
+.sidebar{width:340px;min-height:100vh;background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);border-right:1px solid var(--line);padding:2rem;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-brand{margin-bottom:2.5rem;border-bottom:2px solid var(--ink);padding-bottom:1rem}
+.sidebar-brand .logo{display:flex;align-items:center;gap:12px}
+.sidebar-brand svg{flex-shrink:0}
+.sidebar-brand h1{font-family:var(--font-serif);font-size:1.4rem;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.sidebar-brand .tagline{font-size:.75rem;color:var(--ink-light);margin-top:.4rem;letter-spacing:.05em}
+.sidebar-section{margin-bottom:1.5rem}
+.sidebar-label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.15em;color:var(--ink-light);margin-bottom:.6rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+.config-box{background:rgba(255,255,255,0.5);border:1px solid var(--line);padding:.8rem;margin-bottom:1rem}
+.config-box input{width:100%;padding:.5rem;border:1px solid var(--line);background:white;font-size:.8rem;outline:none;font-family:var(--font-mono);color:var(--ink)}
+.config-box input:focus{border-color:var(--accent)}
+.btn{width:100%;padding:.5rem;border:2px solid var(--ink);background:var(--ink);color:white;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.1em;text-transform:uppercase}
+.btn:hover{background:white;color:var(--ink)}
+.btn-outline{background:transparent;color:var(--ink);margin-top:.4rem}
+.status-bar{display:flex;align-items:center;gap:.6rem;font-size:.7rem;color:var(--ink-light);margin-bottom:1.5rem}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex-shrink:0}
+.status-dot.online{background:#4a9}
+.master-list{flex:1;overflow-y:auto;margin-top:.5rem}
+.master-item{display:flex;align-items:center;gap:.5rem;padding:.3rem .4rem;font-size:.72rem;color:var(--ink-light);border-bottom:1px solid rgba(0,0,0,0.04);transition:all .15s;cursor:default}
+.master-item:hover{color:var(--ink);background:rgba(0,0,0,0.02)}
+.master-item .year{font-size:.6rem;color:var(--accent);font-family:var(--font-mono);width:30px;flex-shrink:0}
+.master-item .dot{width:3px;height:3px;border-radius:50%;background:var(--accent-muted);flex-shrink:0;opacity:.5}
+.master-count{font-size:.65rem;color:var(--ink-light);text-align:right;margin-top:.3rem}
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;max-width:calc(100vw - 340px)}
+.chat-header{padding:1.5rem 2.5rem;border-bottom:1px solid var(--line);background:rgba(255,255,255,0.5);backdrop-filter:blur(8px)}
+.chat-header-top{display:flex;align-items:center;gap:15px}
+.chat-header-text h2{font-family:var(--font-serif);font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+.chat-header-text .hint{font-size:.75rem;color:var(--ink-light)}
+.chat-messages{flex:1;padding:2rem 2.5rem;overflow-y:auto;min-height:350px;max-height:calc(100vh - 200px)}
+.message{margin-bottom:1.5rem;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.message.user{text-align:right}
+.message .bubble{display:inline-block;max-width:78%;padding:1rem 1.4rem;text-align:left;font-size:.85rem;line-height:1.7;white-space:pre-wrap}
+.message.user .bubble{background:var(--ink);color:white;font-family:var(--font-sans)}
+.message.assistant .bubble{background:white;border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+.message.assistant .bubble::before{content:'';display:block;width:20px;height:2px;background:var(--accent);margin-bottom:.6rem}
+.chat-input-area{padding:1rem 2.5rem 1.5rem;border-top:1px solid var(--line);background:rgba(255,255,255,0.5);backdrop-filter:blur(8px)}
+.chat-input-row{display:flex;gap:.6rem}
+.chat-input-row textarea{flex:1;padding:.7rem 1rem;border:1px solid var(--line);background:white;font-family:var(--font-sans);font-size:.85rem;outline:none;resize:none;height:44px;color:var(--ink)}
+.chat-input-row textarea:focus{border-color:var(--ink)}
+.chat-input-row button{padding:.7rem 2rem;border:2px solid var(--ink);background:var(--ink);color:white;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.chat-input-row button:hover{background:white;color:var(--ink)}
+.chat-input-row button:disabled{opacity:.3;cursor:not-allowed}
+.suggestions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+.suggestion-chip{padding:.25rem .8rem;border:1px solid var(--line);background:white;color:var(--ink-light);font-size:.7rem;cursor:pointer;transition:all .2s}
+.suggestion-chip:hover{border-color:var(--ink);color:var(--ink)}
+.typing{display:flex;gap:4px;padding:.2rem 0}
+.typing span{width:6px;height:6px;background:var(--accent-muted);border-radius:50%;animation:bounce 1.4s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+/* Dimension marks (architectural detail) */
+.dim-mark{position:fixed;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-lr;font-size:.55rem;color:var(--line);font-family:var(--font-mono);letter-spacing:.2em;padding:2rem 1rem;pointer-events:none}
+.dim-mark::before,.dim-mark::after{content:'';position:absolute;left:50%;width:1px;height:10px;background:var(--line)}
+.dim-mark::before{top:0}
+.dim-mark::after{bottom:0}
+@media(max-width:768px){.sidebar{display:none}.main{max-width:100vw}.chat-messages{padding:1rem}.message .bubble{max-width:95%}}
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line)}
+
+/* Pixel art avatar */
+.pixel-avatar{display:flex;align-items:center;gap:16px;margin-bottom:0}
+.pixel-canvas{position:relative;width:80px;height:80px;image-rendering:pixelated;image-rendering:crisp-edges;flex-shrink:0}
+.pixel-canvas canvas{width:120px;height:120px;image-rendering:pixelated;image-rendering:crisp-edges;border:1px solid var(--line);background:#f0ece4}
+.avatar-status{font-size:.65rem;color:var(--ink-light);font-family:var(--font-mono);letter-spacing:.05em;margin-top:2px}
+.avatar-speech{position:absolute;top:-8px;right:-8px;width:16px;height:16px;background:var(--accent-muted);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:.55rem;color:white;font-weight:700}
+.avatar-speech.active{display:flex;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+</style>
+</head>
+<body>
+<div class="wrapper">
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <polygon points="2,28 18,2 34,28" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+        <rect x="8" y="27" width="20" height="2" rx="0.5" fill="#1a1a1a" opacity=".4"/>
+        <rect x="11" y="29" width="14" height="6" rx="0.5" fill="none" stroke="#1a1a1a" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="1.5" fill="#b8860b"/>
+      </svg>
+      <h1>ArchiMind</h1>
+    </div>
+    <div class="tagline">普利兹克建筑奖 · 全集</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">配置</div>
+    <div class="config-box">
+      <input type="password" id="apiKey" placeholder="API Key（智谱AI / DeepSeek / 阿里云）">
+      <button class="btn" onclick="saveSettings()" style="margin-top:6px">保存</button>
+    </div>
+    <div class="status-bar">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">等待 API Key</span>
+    </div>
+  </div>
+  <div class="sidebar-section" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="sidebar-label">普利兹克奖得主</div>
+    <div class="master-list" id="masterList"></div>
+    <div class="master-count" id="masterCount"></div>
+  </div>
+</div>
+
+<div class="main">
+
+<div class="chat-header">
+    <div class="chat-header-top" style="display:flex;align-items:center;gap:15px;width:100%">
+      <div class="pixel-avatar">
+        <div class="pixel-canvas" id="pixelCanvas">
+          <canvas id="avatarCanvas" width="64" height="64"></canvas>
+          <div class="avatar-speech" id="avatarSpeech">!</div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-serif);font-size:.9rem;font-weight:700">ArchiMind</div>
+          <div class="avatar-status" id="avatarStatus">● IDLE</div>
+        </div>
+      </div>
+      <div style="flex:1;text-align:right">
+        <div class="hint" id="modelHint">1979 → 2025 · 48 位普利兹克奖得主</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="messages">
+    <div class="message assistant"><div class="bubble">欢迎来到 ArchiMind。
+
+这里汇聚了自1979年至今全部 48 位普利兹克建筑奖得主的思想——从菲利普·约翰逊到刘家琨。
+
+输入任何建筑问题，AI 将从全场大师中挑选最相关的几位，以他们的理念和思想来回应你。
+
+在左侧输入 API Key 后即可开始。</div></div>
+  </div>
+  <div class="chat-input-area">
+    <div class="chat-input-row">
+      <textarea id="input" placeholder="输入你的建筑问题..." rows="1"></textarea>
+      <button id="sendBtn" onclick="sendMessage()">提问</button>
+    </div>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+</div>
+</div>
+<div class="dim-mark">ARCHIMIND · PRITZKER COLLECTION</div>
+<script>
+var pritzker = [
+[1979,"菲利普·约翰逊","Philip Johnson"],[1980,"路易斯·巴拉甘","Luis Barragan"],[1981,"詹姆斯·斯特林","James Stirling"],[1982,"凯文·罗奇","Kevin Roche"],[1983,"贝聿铭","I.M. Pei"],[1984,"理查德·迈耶","Richard Meier"],[1985,"汉斯·霍莱因","Hans Hollein"],[1986,"戈特弗里德·玻姆","Gottfried Bohm"],[1987,"丹下健三","Kenzo Tange"],[1988,"戈登·邦沙夫特","Gordon Bunshaft"],[1988,"奥斯卡·尼迈耶","Oscar Niemeyer"],[1989,"弗兰克·盖里","Frank Gehry"],[1990,"阿尔多·罗西","Aldo Rossi"],[1991,"罗伯特·文丘里","Robert Venturi"],[1992,"阿尔瓦罗·西扎","Alvaro Siza"],[1993,"槇文彦","Fumihiko Maki"],[1994,"克里斯蒂安·德·波特赞姆巴克","Christian de Portzamparc"],[1995,"安藤忠雄","Tadao Ando"],[1996,"拉斐尔·莫内欧","Rafael Moneo"],[1997,"斯维勒·费恩","Sverre Fehn"],[1998,"伦佐·皮亚诺","Renzo Piano"],[1999,"诺曼·福斯特","Norman Foster"],[2000,"雷姆·库哈斯","Rem Koolhaas"],[2001,"赫尔佐格 & 德梅隆","Herzog & de Meuron"],[2002,"格伦·马库特","Glenn Murcutt"],[2003,"约翰·伍重","Jorn Utzon"],[2004,"扎哈·哈迪德","Zaha Hadid"],[2005,"汤姆·梅恩","Thom Mayne"],[2006,"保罗·门德斯·达·罗查","Paulo Mendes da Rocha"],[2007,"理查德·罗杰斯","Richard Rogers"],[2008,"让·努维尔","Jean Nouvel"],[2009,"彼得·卒姆托","Peter Zumthor"],[2010,"妹岛和世 & 西泽立卫","SANAA"],[2011,"爱德华多·索托·德·莫拉","Eduardo Souto de Moura"],[2012,"王澍","Wang Shu"],[2013,"伊东丰雄","Toyo Ito"],[2014,"坂茂","Shigeru Ban"],[2015,"弗雷·奥托","Frei Otto"],[2016,"亚历杭德罗·阿拉维纳","Alejandro Aravena"],[2017,"RCR 建筑事务所","RCR Arquitectes"],[2018,"巴克里希纳·多西","Balkrishna Doshi"],[2019,"矶崎新","Arata Isozaki"],[2020,"法雷尔 & 麦克纳马拉","Farrell & McNamara"],[2021,"拉卡顿 & 瓦萨尔","Lacaton & Vassal"],[2022,"弗朗西斯·凯雷","Francis Kere"],[2023,"大卫·奇普菲尔德","David Chipperfield"],[2024,"山本理显","Riken Yamamoto"],[2025,"刘家琨","Liu Jiakun"]
+];
+var sysPrompt='你是ArchiMind——汇聚了自1979年至今所有普利兹克建筑奖得主思想的AI agent。\n\n你的知识库中必须包含全部48位普利兹克奖得主的设计理念、代表作品、经典语录。\n\n规则：\n1. 根据用户问题的相关性，选择3-6位最贴切的大师展开他们的观点\n2. 标注引用的大师姓名（中英文+获奖年份）\n3. 对不同大师的差异观点进行对比——建筑没有标准答案\n4. 融合他们的思想给出回应，既有理论深度又有具体感知\n5. 使用中文，大师姓名附带英文\n6. 回答300-600字\n\n普利兹克奖得主列表(1979-2025)：菲利普·约翰逊、路易斯·巴拉甘、詹姆斯·斯特林、凯文·罗奇、贝聿铭、理查德·迈耶、汉斯·霍莱因、戈特弗里德·玻姆、丹下健三、戈登·邦沙夫特、奥斯卡·尼迈耶、弗兰克·盖里、阿尔多·罗西、罗伯特·文丘里、阿尔瓦罗·西扎、槇文彦、克里斯蒂安·德·波特赞姆巴克、安藤忠雄、拉斐尔·莫内欧、斯维勒·费恩、伦佐·皮亚诺、诺曼·福斯特、雷姆·库哈斯、赫尔佐格&德梅隆、格伦·马库特、约翰·伍重、扎哈·哈迪德、汤姆·梅恩、保罗·门德斯·达·罗查、理查德·罗杰斯、让·努维尔、彼得·卒姆托、妹岛和世&西泽立卫、爱德华多·索托·德·莫拉、王澍、伊东丰雄、坂茂、弗雷·奥托、亚历杭德罗·阿拉维纳、RCR建筑事务所、巴克里希纳·多西、矶崎新、法雷尔&麦克纳马拉、拉卡顿&瓦萨尔、弗朗西斯·凯雷、大卫·奇普菲尔德、山本理显、刘家琨。';
+var apiKey=localStorage.getItem('archi_key')||'';
+function saveSettings(){
+  apiKey=document.getElementById('apiKey').value;
+  localStorage.setItem('archi_key',apiKey);
+  var dot=document.getElementById('statusDot'),txt=document.getElementById('statusText');
+  if(apiKey&&apiKey.length>0){dot.className='status-dot online';txt.textContent='已连接'}else{dot.className='status-dot';txt.textContent='等待 API Key'}
+  addMsg('assistant','设置已保存');
+}
+function addMsg(r,t){
+  var m=document.getElementById('messages'),d=document.createElement('div');
+  d.className='message '+r;
+  d.innerHTML='<div class="bubble">'+t.replace(/\n/g,'<br>')+'</div>';
+  m.appendChild(d);d.scrollIntoView({behavior:'smooth'});
+}
+function showType(){
+  var m=document.getElementById('messages'),d=document.createElement('div');
+  d.className='message assistant';d.id='typing';
+  d.innerHTML='<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+  m.appendChild(d);d.scrollIntoView({behavior:'smooth'});
+}
+function hideType(){var t=document.getElementById('typing');if(t)t.remove()}
+async function sendMessage(){
+  var inp=document.getElementById('input'),text=inp.value.trim();
+  if(!text)return;
+  if(!apiKey){addMsg('assistant','请先在左侧输入 API Key');return}
+  inp.value='';addMsg('user',text);showType();
+  document.getElementById('sendBtn').disabled=true;
+  var msgs=[{role:'system',content:sysPrompt}];
+  var all=document.querySelectorAll('#messages .message:not(#typing)');
+  var last=Array.from(all).slice(-10);
+  for(var i=0;i<last.length;i++){var el=last[i],b=el.querySelector('.bubble');if(!b)continue;var r=el.classList.contains('user')?'user':'assistant';msgs.push({role:r,content:b.textContent})}
+  if(msgs[msgs.length-1].role!=='user')msgs.push({role:'user',content:text});
+  try{
+    var resp=await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+      body:JSON.stringify({model:'glm-4-flash',messages:msgs,temperature:0.7,max_tokens:1800})
+    });
+    if(!resp.ok){var e=await resp.text();throw new Error('HTTP '+resp.status+' '+e.slice(0,200))}
+    var data=await resp.json();hideType();addMsg('assistant',data.choices[0].message.content);
+  }catch(e){hideType();addMsg('assistant','请求失败: '+e.message)}
+  finally{document.getElementById('sendBtn').disabled=false}
+}
+// Render master list
+var ml=document.getElementById('masterList'),mc=document.getElementById('masterCount');
+mc.textContent='共 '+pritzker.length+' 位';
+for(var i=0;i<pritzker.length;i++){var p=pritzker[i],d=document.createElement('div');d.className='master-item';d.innerHTML='<span class="year">'+p[0]+'</span><span class="dot"></span>'+p[1];ml.appendChild(d)}
+// Suggestions
+var sq=["什么是好的建筑？","建筑与自然的关系","光在建筑中的作用","材料的本质","传统与现代如何融合","城市应该是什么样？","未来建筑的方向","谈谈王澍","刘家琨的设计理念"];
+var sc=document.getElementById('suggestions');
+for(var i=0;i<sq.length;i++){(function(q){var b=document.createElement('button');b.className='suggestion-chip';b.textContent=q;b.onclick=function(){document.getElementById('input').value=q;sendMessage()};sc.appendChild(b)})(sq[i])}
+// Restore
+document.getElementById('apiKey').value=apiKey;
+if(apiKey&&apiKey.length>0){document.getElementById('statusDot').className='status-dot online';document.getElementById('statusText').textContent='已连接'}
+document.getElementById('input').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+
+// Pixel art architect - draw the avatar
+function drawAvatar(frame) {
+  var c = document.getElementById('avatarCanvas');
+  if (!c) return;
+  var ctx = c.getContext('2d');
+  var img = ctx.createImageData(64, 64);
+  var d = img.data;
+  
+  function px(x, y, r, g, b) {
+    var idx = (y * 64 + x) * 4;
+    if (idx >= 0 && idx < d.length - 3) { d[idx] = r; d[idx+1] = g; d[idx+2] = b; d[idx+3] = 255; }
+  }
+  function rect(x1, y1, x2, y2, r, g, b) {
+    for (var y = y1; y <= y2; y++) for (var x = x1; x <= x2; x++) px(x, y, r, g, b);
+  }
+  
+  var blink = (frame % 200 > 110 && frame % 200 < 116);
+  var smile = (frame % 100 < 50);
+  var shift = Math.sin(frame / 30) * 0.3;
+  
+  // Colors
+  var S = [240, 218, 188], Ss = [226, 203, 173], Sd = [208, 186, 158];
+  var H = [58, 48, 38], Hs = [75, 62, 50];
+  var E = [35, 35, 35], Ew = [250, 248, 240];
+  var G = [55, 55, 55], Gl = [75, 75, 75];
+  var HAT = [135, 112, 82], HATs = [155, 132, 100], HATd = [105, 85, 62];
+  var J = [65, 75, 85], Js = [75, 85, 98], Jd = [50, 58, 68]; // nice blazer
+  var SH = [185, 168, 140]; // shirt
+  var T = [140, 55, 55]; // tie
+  var BG = [240, 236, 228];
+  var M = [190, 125, 105];
+  var BL = [235, 195, 180];
+  var PL = [160, 140, 115]; // pencil
+  
+  // BG
+  rect(0, 0, 63, 63, BG[0], BG[1], BG[2]);
+  
+  // Subtle grid lines (architectural drawing reference)
+  for (var i = 0; i < 64; i+=8) {
+    rect(0, i, 63, i, 232, 228, 222);
+    rect(i, 0, i, 63, 232, 228, 222);
+  }
+  
+  // ===== HEAD (rows 3-22, roughly 20 rows) =====
+  // Hair top
+  rect(20, 3, 43, 5, H[0], H[1], H[2]);
+  rect(18, 6, 45, 8, H[0], H[1], H[2]);
+  rect(17, 7, 19, 12, H[0], H[1], H[2]);
+  rect(44, 7, 46, 12, H[0], H[1], H[2]);
+  // Hair highlight
+  rect(25, 4, 38, 4, Hs[0], Hs[1], Hs[2]);
+  
+  // Face
+  rect(20, 7, 43, 24, S[0], S[1], S[2]);
+  rect(17, 9, 19, 22, S[0], S[1], S[2]);
+  rect(44, 9, 46, 22, S[0], S[1], S[2]);
+  // Face shade (left)
+  rect(17, 9, 21, 24, Ss[0], Ss[1], Ss[2]);
+  // Face shadow bottom
+  rect(17, 23, 46, 24, Sd[0], Sd[1], Sd[2]);
+  
+  // Eyebrows
+  rect(23, 11, 29, 11, H[0], H[1], H[2]);
+  rect(34, 11, 40, 11, H[0], H[1], H[2]);
+  
+  // Eyes
+  if (blink) {
+    rect(24, 13, 28, 13, Ss[0], Ss[1], Ss[2]);
+    rect(35, 13, 39, 13, Ss[0], Ss[1], Ss[2]);
+    rect(24, 14, 28, 14, E[0], E[0], E[0]);
+    rect(35, 14, 39, 14, E[0], E[0], E[0]);
+  } else {
+    rect(23, 13, 29, 15, Ew[0], Ew[1], Ew[2]);
+    rect(34, 13, 40, 15, Ew[0], Ew[1], Ew[2]);
+    rect(25, 14, 27, 14, E[0], E[0], E[0]);
+    rect(36, 14, 38, 14, E[0], E[0], E[0]);
+  }
+  
+  // Glasses
+  rect(22, 12, 30, 16, G[0], G[0], G[0]);
+  rect(33, 12, 41, 16, G[0], G[0], G[0]);
+  rect(30, 13, 33, 15, G[0], G[0], G[0]); // bridge
+  // Arms
+  rect(15, 13, 22, 14, G[0], G[0], G[0]);
+  rect(41, 13, 48, 14, G[0], G[0], G[0]);
+  // Light reflection
+  rect(23, 13, 29, 13, Gl[0], Gl[1], Gl[2]);
+  rect(34, 13, 40, 13, Gl[0], Gl[1], Gl[2]);
+  
+  // Nose
+  rect(31, 16, 32, 18, Sd[0], Sd[1], Sd[2]);
+  
+  // Blush
+  rect(20, 18, 23, 20, BL[0], BL[1], BL[2]);
+  rect(40, 18, 43, 20, BL[0], BL[1], BL[2]);
+  
+  // Mouth
+  if (smile) {
+    rect(28, 22, 35, 22, M[0], M[1], M[2]);
+    rect(29, 21, 34, 21, M[0], M[1], M[2]);
+  } else {
+    rect(29, 22, 34, 22, M[0], M[1], M[2]);
+  }
+  
+  // ===== NECK (rows 25-27) =====
+  rect(27, 25, 36, 27, Sd[0], Sd[1], Sd[2]);
+  
+  // ===== SHOULDERS & BODY (rows 28-45) =====
+  // Jacket
+  rect(12, 28, 51, 38, J[0], J[1], J[2]); // main body
+  rect(12, 28, 15, 38, Js[0], Js[1], Js[2]); // left lapel highlight
+  rect(48, 28, 51, 38, Js[0], Js[1], Js[2]); // right lapel highlight
+  // Shoulders
+  rect(8, 30, 11, 36, J[0], J[1], J[2]);
+  rect(52, 30, 55, 36, J[0], J[1], J[2]);
+  // Jacket lapels (V-shape)
+  rect(25, 28, 26, 35, Jd[0], Jd[1], Jd[2]);
+  rect(37, 28, 38, 35, Jd[0], Jd[1], Jd[2]);
+  rect(24, 35, 39, 38, SH[0], SH[1], SH[2]);
+  
+  // Tie
+  rect(29, 29, 34, 38, T[0], T[1], T[2]);
+  rect(28, 37, 35, 38, T[0], T[1], T[2]); // knot
+  // Tie stripe
+  rect(31, 30, 32, 36, 160, 70, 70);
+  
+  // Shirt collar
+  rect(25, 27, 28, 28, 210, 192, 162);
+  rect(35, 27, 38, 28, 210, 192, 162);
+  
+  // ===== ARMS + HANDS (rows 32-42) =====
+  // Left arm holding a pencil!
+  rect(6, 32, 7, 40, J[0], J[1], J[2]);
+  rect(4, 36, 5, 42, J[0], J[1], J[2]);
+  // Hand
+  rect(4, 43, 6, 44, S[0], S[1], S[2]);
+  // Pencil
+  rect(2, 38, 3, 47, PL[0], PL[1], PL[2]);
+  rect(2, 37, 3, 37, 220, 200, 170); // pencil tip
+  rect(2, 46, 3, 47, 200, 180, 150); // eraser
+  rect(1, 42, 1, 43, 200, 180, 150); // lead
+  rect(1, 38, 1, 41, 50, 50, 50); // graphite tip
+  
+  // Right arm
+  rect(56, 32, 57, 40, J[0], J[1], J[2]);
+  rect(58, 36, 59, 42, J[0], J[1], J[2]);
+  rect(58, 43, 59, 44, S[0], S[1], S[2]);
+  
+  // ===== DESK / LOWER =====
+  // Desk edge
+  rect(8, 45, 55, 46, 130, 115, 90);
+  rect(8, 47, 55, 47, 110, 95, 72);
+  rect(8, 45, 10, 47, 145, 130, 105);
+  
+  // Paper on desk
+  rect(35, 39, 48, 44, 250, 250, 240);
+  rect(35, 39, 48, 39, 240, 238, 230);
+  // Drawing on paper (a little house!)
+  rect(39, 41, 44, 43, 200, 190, 175);
+  rect(40, 40, 43, 40, 200, 190, 175);
+  // Little triangle roof
+  rect(39, 39, 40, 39, 200, 190, 175);
+  rect(43, 39, 44, 39, 200, 190, 175);
+  px(41, 38, 200, 190, 175);
+  px(42, 38, 200, 190, 175);
+  
+  // ===== DECORATIVE ARCH ELEMENT =====
+  // A subtle arch in the background
+  for (var a = 180; a <= 360; a+=3) {
+    var rad = a * Math.PI / 180;
+    var ax = Math.round(32 + Math.cos(rad) * 20);
+    var ay = Math.round(20 + Math.sin(rad) * 10);
+    if (ax >= 0 && ax < 64 && ay >= 0 && ay < 64) px(ax, ay, 225, 220, 210);
+  }
+  
+  ctx.putImageData(img, 0, 0);
+}
+
+// Animation loop
+var frameCount = 0;
+function animateAvatar() {
+  frameCount++;
+  drawAvatar(frameCount);
+  requestAnimationFrame(animateAvatar);
+}
+
+// Avatar interaction states
+function setAvatarState(state) {
+  var status = document.getElementById('avatarStatus');
+  var speech = document.getElementById('avatarSpeech');
+  if (!status) return;
+  
+  switch(state) {
+    case 'thinking':
+      status.textContent = '● THINKING';
+      status.style.color = '#b8860b';
+      if (speech) { speech.className = 'avatar-speech active'; speech.textContent = '?'; }
+      break;
+    case 'speaking':
+      status.textContent = '● SPEAKING';
+      status.style.color = '#4a9';
+      if (speech) { speech.className = 'avatar-speech active'; speech.textContent = '!'; }
+      break;
+    default:
+      status.textContent = '● IDLE';
+      status.style.color = '#6b6b6b';
+      if (speech) { speech.className = 'avatar-speech'; }
+  }
+}
+
+// Override sendMessage to animate avatar
+var origSend = sendMessage;
+sendMessage = async function() {
+  setAvatarState('thinking');
+  document.getElementById('avatarStatus').textContent = '● THINKING';
+  await origSend.apply(this, arguments);
+  setAvatarState('speaking');
+  setTimeout(function() { setAvatarState('idle'); }, 2000);
+};
+
+// Start animation when page loads
+setTimeout(animateAvatar, 100);
+
+</script>
+</body>
+</html>
